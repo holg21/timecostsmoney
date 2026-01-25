@@ -4,6 +4,8 @@ import 'package:table_calendar/table_calendar.dart';
 import '../providers/auth_provider.dart';
 import 'day_detail_screen.dart';
 
+import '../l10n/app_localizations.dart';
+
 class CalendarScreen extends ConsumerStatefulWidget {
   const CalendarScreen({super.key});
 
@@ -29,11 +31,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Calendar'),
+        title: Text(AppLocalizations.of(context)!.calendarTitle),
       ),
       body: Column(
         children: [
           TableCalendar(
+            locale: Localizations.localeOf(context).toString(),
             firstDay: firstDay,
             lastDay: DateTime.now()
                 .add(const Duration(days: 365 * 10)), // 10 years into future
@@ -72,11 +75,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               outsideDaysVisible: false,
             ),
           ),
-          const Expanded(
+          Expanded(
             child: Center(
               child: Text(
-                'Select a date to view habits',
-                style: TextStyle(color: Colors.grey),
+                AppLocalizations.of(context)!.selectDateToView,
+                style: const TextStyle(color: Colors.grey),
               ),
             ),
           ),

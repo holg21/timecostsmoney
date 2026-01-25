@@ -6,6 +6,8 @@ import '../utils/app_date_utils.dart';
 import '../models/entry.dart';
 import '../models/daily_log.dart';
 
+import '../l10n/app_localizations.dart';
+
 class AnalyticsScreen extends ConsumerWidget {
   const AnalyticsScreen({super.key});
 
@@ -15,7 +17,7 @@ class AnalyticsScreen extends ConsumerWidget {
     final logsAsync = ref.watch(recentLogsProvider(7));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Analytics')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context)!.analyticsTitle)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -86,14 +88,16 @@ class AnalyticsScreen extends ConsumerWidget {
             }
 
             return _ChartCard(
-              title: 'Habits Completion',
+              title: AppLocalizations.of(context)!.habitsCompletion,
               dates: dates,
               legend: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _buildLegendItem('Realized', Colors.blue),
+                  _buildLegendItem(
+                      AppLocalizations.of(context)!.realized, Colors.blue),
                   const SizedBox(width: 16),
-                  _buildLegendItem('Not Realized', Colors.grey.shade300),
+                  _buildLegendItem(AppLocalizations.of(context)!.notRealized,
+                      Colors.grey.shade300),
                 ],
               ),
               child: BarChart(
@@ -136,7 +140,7 @@ class AnalyticsScreen extends ConsumerWidget {
       data: (logs) {
         final spots = _mapLogsToSpots(logs, dates, (l) => l.mood.toDouble());
         return _ChartCard(
-          title: 'Mood Flow',
+          title: AppLocalizations.of(context)!.moodFlow,
           dates: dates,
           child: LineChart(
             LineChartData(
@@ -175,7 +179,7 @@ class AnalyticsScreen extends ConsumerWidget {
         final spots =
             _mapLogsToSpots(logs, dates, (l) => l.motivation.toDouble());
         return _ChartCard(
-          title: 'Motivation Levels',
+          title: AppLocalizations.of(context)!.motivationLevels,
           dates: dates,
           child: LineChart(
             LineChartData(

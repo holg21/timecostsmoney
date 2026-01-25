@@ -87,4 +87,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noHabitsMessage => 'No habits configured. Add one!';
+
+  @override
+  String get calendarTitle => 'Calendar';
+
+  @override
+  String get selectDateToView => 'Select a date to view habits';
+
+  @override
+  String get analyticsTitle => 'Analytics';
+
+  @override
+  String get habitsCompletion => 'Habits Completion';
+
+  @override
+  String get realized => 'Realized';
+
+  @override
+  String get notRealized => 'Not Realized';
+
+  @override
+  String get moodFlow => 'Mood Flow';
+
+  @override
+  String get motivationLevels => 'Motivation Levels';
+
+  @override
+  String get editHabit => 'Edit Habit';
+
+  @override
+  String get newHabit => 'New Habit';
+
+  @override
+  String get iconLabel => 'Icon';
+
+  @override
+  String get habitNameLabel => 'Habit Name';
+
+  @override
+  String get habitNameHint => 'e.g. Morning Run';
+
+  @override
+  String get descriptionLabel => 'Description (Optional)';
+
+  @override
+  String get descriptionHint => 'e.g. 5km around the park';
+
+  @override
+  String get frequencyLabel => 'Frequency:';
+
+  @override
+  String get selectDayError => 'Please select at least one day';
+
+  @override
+  String get dailyNote => 'Daily Note';
+
+  @override
+  String get tabMood => 'Mood';
+
+  @override
+  String get mon => 'Mon';
+
+  @override
+  String get tue => 'Tue';
+
+  @override
+  String get wed => 'Wed';
+
+  @override
+  String get thu => 'Thu';
+
+  @override
+  String get fri => 'Fri';
+
+  @override
+  String get sat => 'Sat';
+
+  @override
+  String get sun => 'Sun';
 }

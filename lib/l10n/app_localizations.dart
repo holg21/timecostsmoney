@@ -253,6 +253,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No habits configured. Add one!'**
   String get noHabitsMessage;
+
+  /// No description provided for @calendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendarTitle;
+
+  /// No description provided for @selectDateToView.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a date to view habits'**
+  String get selectDateToView;
+
+  /// No description provided for @analyticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics'**
+  String get analyticsTitle;
+
+  /// No description provided for @habitsCompletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits Completion'**
+  String get habitsCompletion;
+
+  /// No description provided for @realized.
+  ///
+  /// In en, this message translates to:
+  /// **'Realized'**
+  String get realized;
+
+  /// No description provided for @notRealized.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Realized'**
+  String get notRealized;
+
+  /// No description provided for @moodFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood Flow'**
+  String get moodFlow;
+
+  /// No description provided for @motivationLevels.
+  ///
+  /// In en, this message translates to:
+  /// **'Motivation Levels'**
+  String get motivationLevels;
+
+  /// No description provided for @editHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Habit'**
+  String get editHabit;
+
+  /// No description provided for @newHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'New Habit'**
+  String get newHabit;
+
+  /// No description provided for @iconLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get iconLabel;
+
+  /// No description provided for @habitNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit Name'**
+  String get habitNameLabel;
+
+  /// No description provided for @habitNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Morning Run'**
+  String get habitNameHint;
+
+  /// No description provided for @descriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (Optional)'**
+  String get descriptionLabel;
+
+  /// No description provided for @descriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 5km around the park'**
+  String get descriptionHint;
+
+  /// No description provided for @frequencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency:'**
+  String get frequencyLabel;
+
+  /// No description provided for @selectDayError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select at least one day'**
+  String get selectDayError;
+
+  /// No description provided for @dailyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Note'**
+  String get dailyNote;
+
+  /// No description provided for @tabMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood'**
+  String get tabMood;
+
+  /// No description provided for @mon.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get mon;
+
+  /// No description provided for @tue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get tue;
+
+  /// No description provided for @wed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get wed;
+
+  /// No description provided for @thu.
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get thu;
+
+  /// No description provided for @fri.
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get fri;
+
+  /// No description provided for @sat.
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get sat;
+
+  /// No description provided for @sun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get sun;
 }
 
 class _AppLocalizationsDelegate

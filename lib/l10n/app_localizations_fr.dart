@@ -87,4 +87,83 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noHabitsMessage => 'Aucune habitude configurée. Ajoutez-en une !';
+
+  @override
+  String get calendarTitle => 'Calendrier';
+
+  @override
+  String get selectDateToView =>
+      'Sélectionnez une date pour voir les habitudes';
+
+  @override
+  String get analyticsTitle => 'Analytiques';
+
+  @override
+  String get habitsCompletion => 'Complétion des Habitudes';
+
+  @override
+  String get realized => 'Réalisé';
+
+  @override
+  String get notRealized => 'Non Réalisé';
+
+  @override
+  String get moodFlow => 'Flux d\'Humeur';
+
+  @override
+  String get motivationLevels => 'Niveaux de Motivation';
+
+  @override
+  String get editHabit => 'Modifier l\'habitude';
+
+  @override
+  String get newHabit => 'Nouvelle Habitude';
+
+  @override
+  String get iconLabel => 'Icône';
+
+  @override
+  String get habitNameLabel => 'Nom de l\'habitude';
+
+  @override
+  String get habitNameHint => 'ex. Course matinale';
+
+  @override
+  String get descriptionLabel => 'Description (Optionnel)';
+
+  @override
+  String get descriptionHint => 'ex. 5km autour du parc';
+
+  @override
+  String get frequencyLabel => 'Fréquence :';
+
+  @override
+  String get selectDayError => 'Veuillez sélectionner au moins un jour';
+
+  @override
+  String get dailyNote => 'Note du jour';
+
+  @override
+  String get tabMood => 'Humeur';
+
+  @override
+  String get mon => 'Lun';
+
+  @override
+  String get tue => 'Mar';
+
+  @override
+  String get wed => 'Mer';
+
+  @override
+  String get thu => 'Jeu';
+
+  @override
+  String get fri => 'Ven';
+
+  @override
+  String get sat => 'Sam';
+
+  @override
+  String get sun => 'Dim';
 }

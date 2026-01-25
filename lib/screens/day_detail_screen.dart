@@ -6,6 +6,8 @@ import '../widgets/mood_tracker.dart';
 import '../models/daily_log.dart';
 import '../providers/data_providers.dart';
 
+import '../l10n/app_localizations.dart';
+
 class DayDetailScreen extends ConsumerStatefulWidget {
   final DateTime date;
 
@@ -35,10 +37,10 @@ class _DayDetailScreenState extends ConsumerState<DayDetailScreen> {
         appBar: AppBar(
           title: Text(
               '${AppDateUtils.formatDayNumber(widget.date)} ${AppDateUtils.formatDayOfWeek(widget.date)}'),
-          bottom: const TabBar(
+          bottom: TabBar(
             tabs: [
-              Tab(text: 'Habits'),
-              Tab(text: 'Mood'),
+              Tab(text: AppLocalizations.of(context)!.todaysHabits),
+              Tab(text: AppLocalizations.of(context)!.tabMood),
             ],
           ),
         ),
@@ -91,9 +93,9 @@ class _MoodTab extends ConsumerWidget {
               TextField(
                 controller: TextEditingController(text: log.note),
                 enabled: !isReadOnly,
-                decoration: const InputDecoration(
-                  labelText: 'Daily Note',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context)!.dailyNote,
+                  border: const OutlineInputBorder(),
                 ),
                 maxLines: 3,
                 onSubmitted: (val) async {
