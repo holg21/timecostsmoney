@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:table_calendar/table_calendar.dart';
+import '../providers/auth_provider.dart';
+import 'day_detail_screen.dart';
 
 class CalendarScreen extends ConsumerStatefulWidget {
   const CalendarScreen({super.key});
@@ -16,6 +18,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final user = ref.watch(currentUserProvider);
+    // Default to 2024 if no user or no creation time (fallback)
+    final firstDay = user?.creationTime ?? DateTime(2024, 1, 1);
+
+    // Ensure focusedDay is not before firstDay
+    if (_focusedDay.isBefore(firstDay)) {
+      _focusedDay = firstDay;
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Calendar'),
@@ -23,8 +34,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       body: Column(
         children: [
           TableCalendar(
-            firstDay: DateTime.utc(2020, 1, 1),
-            lastDay: DateTime.utc(2030, 12, 31),
+            firstDay: firstDay,
+            lastDay: DateTime.now()
+                .add(const Duration(days: 365 * 10)), // 10 years into future
             focusedDay: _focusedDay,
             calendarFormat: _calendarFormat,
             selectedDayPredicate: (day) {
@@ -36,6 +48,13 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                   _selectedDay = selectedDay;
                   _focusedDay = focusedDay;
                 });
+
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => DayDetailScreen(date: selectedDay),
+                  ),
+                );
               }
             },
             onFormatChanged: (format) {

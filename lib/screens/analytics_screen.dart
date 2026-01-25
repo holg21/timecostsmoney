@@ -4,168 +4,289 @@ import 'package:fl_chart/fl_chart.dart';
 import '../providers/data_providers.dart';
 import '../utils/app_date_utils.dart';
 import '../models/entry.dart';
+import '../models/daily_log.dart';
 
 class AnalyticsScreen extends ConsumerWidget {
   const AnalyticsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Show last 7 days
-    final now = DateTime.now();
-    final dates = AppDateUtils.getDaysInWindow(now, 7);
-
-    final entriesAsync =
-        ref.watch(entryRangeProvider((start: dates.first, end: dates.last)));
+    // Show last 7 days for logs too
+    final logsAsync = ref.watch(recentLogsProvider(7));
 
     return Scaffold(
       appBar: AppBar(title: const Text('Analytics')),
-      body: entriesAsync.when(
-        data: (entries) {
-          // Prepare chart data: count of 'done' entries per day
-          final spots = <FlSpot>[];
-          for (int i = 0; i < dates.length; i++) {
-            final date = dates[i];
-            final count = entries
-                .where((e) =>
-                    AppDateUtils.isSameDay(e.date, date) &&
-                    e.status == HabitStatus.done)
-                .length;
-            spots.add(FlSpot(i.toDouble(), count.toDouble()));
-          }
-
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Completed Habits (Last 7 Days)',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  height: 300,
-                  child: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.only(
-                          top: 24, bottom: 12, left: 12, right: 24),
-                      child: LineChart(
-                        LineChartData(
-                          gridData: const FlGridData(
-                              show: true, drawVerticalLine: false),
-                          titlesData: FlTitlesData(
-                            bottomTitles: AxisTitles(
-                              sideTitles: SideTitles(
-                                showTitles: true,
-                                reservedSize: 30,
-                                interval: 1,
-                                getTitlesWidget: (value, meta) {
-                                  final index = value.toInt();
-                                  if (index >= 0 && index < dates.length) {
-                                    return Padding(
-                                      padding: const EdgeInsets.only(top: 8),
-                                      child: Text(
-                                        AppDateUtils.formatDayNumber(
-                                            dates[index]),
-                                        style: const TextStyle(
-                                            fontSize: 10, color: Colors.grey),
-                                      ),
-                                    );
-                                  }
-                                  return const SizedBox.shrink();
-                                },
-                              ),
-                            ),
-                            leftTitles: AxisTitles(
-                                sideTitles: SideTitles(
-                              showTitles: true,
-                              reservedSize: 28,
-                              interval: 1,
-                            )),
-                            topTitles: const AxisTitles(
-                                sideTitles: SideTitles(showTitles: false)),
-                            rightTitles: const AxisTitles(
-                                sideTitles: SideTitles(showTitles: false)),
-                          ),
-                          borderData: FlBorderData(
-                              show: true,
-                              border: Border.all(
-                                  color: Colors.grey.withOpacity(0.2))),
-                          lineBarsData: [
-                            LineChartBarData(
-                              spots: spots,
-                              isCurved: true,
-                              color: Theme.of(context).primaryColor,
-                              barWidth: 4,
-                              isStrokeCapRound: true,
-                              dotData: const FlDotData(show: true),
-                              belowBarData: BarAreaData(
-                                show: true,
-                                color: Theme.of(context)
-                                    .primaryColor
-                                    .withOpacity(0.1),
-                              ),
-                            ),
-                          ],
-                          minY: 0,
-                          // Max Y could be the max count found or at least 5
-                          maxY: (spots.isNotEmpty
-                                      ? spots
-                                          .map((s) => s.y)
-                                          .reduce((a, b) => a > b ? a : b)
-                                      : 5)
-                                  .clamp(5, 100)
-                                  .toDouble() +
-                              1,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                _buildSummaryStats(entries),
-              ],
-            ),
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(child: Text('Error: $err')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            _buildHabitChart(context, ref),
+            const SizedBox(height: 24),
+            _buildMoodChart(context, logsAsync),
+            const SizedBox(height: 24),
+            _buildMotivationChart(context, logsAsync),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildSummaryStats(List<Entry> entries) {
-    final totalCompleted =
-        entries.where((e) => e.status == HabitStatus.done).length;
-    final totalMissed =
-        entries.where((e) => e.status == HabitStatus.missed).length;
+  Widget _buildHabitChart(BuildContext context, WidgetRef ref) {
+    final now = DateTime.now();
+    final dates = AppDateUtils.getDaysInWindow(now, 7);
+    final entriesAsync =
+        ref.watch(entryRangeProvider((start: dates.first, end: dates.last)));
+    final habitsAsync = ref.watch(habitsProvider);
 
+    return entriesAsync.when(
+      data: (entries) {
+        return habitsAsync.when(
+          data: (habits) {
+            final barGroups = <BarChartGroupData>[];
+
+            for (int i = 0; i < dates.length; i++) {
+              final date = dates[i];
+
+              // Filter active habits for this date (created before or on this date)
+              // We assume created_at is accurate. If null (unlikely), include it.
+              final activeHabitsCount = habits.where((h) {
+                return h.createdAt.isBefore(date.add(const Duration(days: 1)));
+              }).length;
+
+              // Habits Done
+              final doneCount = entries
+                  .where((e) =>
+                      AppDateUtils.isSameDay(e.date, date) &&
+                      e.status == HabitStatus.done)
+                  .length;
+
+              // Habits Not Done (Active - Done)
+              // Ensure we don't show negative if something is weird with data
+              final notDoneCount =
+                  (activeHabitsCount - doneCount).clamp(0, 999);
+
+              barGroups.add(
+                BarChartGroupData(
+                  x: i,
+                  barRods: [
+                    BarChartRodData(
+                      toY: activeHabitsCount.toDouble(),
+                      rodStackItems: [
+                        BarChartRodStackItem(
+                            0, doneCount.toDouble(), Colors.blue),
+                        BarChartRodStackItem(doneCount.toDouble(),
+                            activeHabitsCount.toDouble(), Colors.grey.shade300),
+                      ],
+                      width: 16,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ],
+                ),
+              );
+            }
+
+            return _ChartCard(
+              title: 'Habits Completion',
+              dates: dates,
+              legend: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildLegendItem('Realized', Colors.blue),
+                  const SizedBox(width: 16),
+                  _buildLegendItem('Not Realized', Colors.grey.shade300),
+                ],
+              ),
+              child: BarChart(
+                BarChartData(
+                  alignment: BarChartAlignment.spaceAround,
+                  maxY: (habits.length + 1).toDouble(),
+                  titlesData: _buildTitlesData(dates),
+                  gridData: const FlGridData(show: false),
+                  borderData: FlBorderData(show: false),
+                  barGroups: barGroups,
+                ),
+              ),
+            );
+          },
+          loading: () => const CircularProgressIndicator(),
+          error: (e, s) => Text('Error loading habits: $e'),
+        );
+      },
+      loading: () => const CircularProgressIndicator(),
+      error: (e, s) => Text('Error loading entries: $e'),
+    );
+  }
+
+  Widget _buildLegendItem(String label, Color color) {
     return Row(
       children: [
-        _buildStatCard('Total Done', totalCompleted.toString(), Colors.green),
-        const SizedBox(width: 16),
-        _buildStatCard('Total Missed', totalMissed.toString(), Colors.red),
+        Container(width: 12, height: 12, color: color),
+        const SizedBox(width: 4),
+        Text(label, style: const TextStyle(fontSize: 12)),
       ],
     );
   }
 
-  Widget _buildStatCard(String label, String value, Color color) {
-    return Expanded(
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              Text(label,
-                  style: const TextStyle(fontSize: 12, color: Colors.grey)),
-              const SizedBox(height: 4),
-              Text(value,
-                  style: TextStyle(
-                      fontSize: 24, fontWeight: FontWeight.bold, color: color)),
-            ],
+  Widget _buildMoodChart(
+      BuildContext context, AsyncValue<List<DailyLog>> logsAsync) {
+    final now = DateTime.now();
+    final dates = AppDateUtils.getDaysInWindow(now, 7);
+
+    return logsAsync.when(
+      data: (logs) {
+        final spots = _mapLogsToSpots(logs, dates, (l) => l.mood.toDouble());
+        return _ChartCard(
+          title: 'Mood Flow',
+          dates: dates,
+          child: LineChart(
+            LineChartData(
+              gridData: const FlGridData(show: true, drawVerticalLine: false),
+              titlesData: _buildTitlesData(dates),
+              borderData: FlBorderData(show: true),
+              lineBarsData: [
+                LineChartBarData(
+                  spots: spots,
+                  isCurved: true,
+                  color: Colors.amber,
+                  barWidth: 3,
+                  dotData: const FlDotData(show: true),
+                  belowBarData: BarAreaData(
+                      show: true, color: Colors.amber.withOpacity(0.1)),
+                ),
+              ],
+              minY: 0,
+              maxY: 6,
+            ),
           ),
+        );
+      },
+      loading: () => const CircularProgressIndicator(),
+      error: (e, s) => Text('Error: $e'),
+    );
+  }
+
+  Widget _buildMotivationChart(
+      BuildContext context, AsyncValue<List<DailyLog>> logsAsync) {
+    final now = DateTime.now();
+    final dates = AppDateUtils.getDaysInWindow(now, 7);
+
+    return logsAsync.when(
+      data: (logs) {
+        final spots =
+            _mapLogsToSpots(logs, dates, (l) => l.motivation.toDouble());
+        return _ChartCard(
+          title: 'Motivation Levels',
+          dates: dates,
+          child: LineChart(
+            LineChartData(
+              gridData: const FlGridData(show: true, drawVerticalLine: false),
+              titlesData: _buildTitlesData(dates),
+              borderData: FlBorderData(show: true),
+              lineBarsData: [
+                LineChartBarData(
+                  spots: spots,
+                  isCurved: true,
+                  color: Colors.purple,
+                  barWidth: 3,
+                  dotData: const FlDotData(show: true),
+                  belowBarData: BarAreaData(
+                      show: true, color: Colors.purple.withOpacity(0.1)),
+                ),
+              ],
+              minY: 0,
+              maxY: 6,
+            ),
+          ),
+        );
+      },
+      loading: () => const CircularProgressIndicator(),
+      error: (e, s) => Text('Error: $e'),
+    );
+  }
+
+  List<FlSpot> _mapLogsToSpots(List<DailyLog> logs, List<DateTime> dates,
+      double Function(DailyLog) getValue) {
+    final spots = <FlSpot>[];
+    for (int i = 0; i < dates.length; i++) {
+      final date = dates[i];
+      final log = logs.firstWhere(
+        (l) => AppDateUtils.isSameDay(l.date, date),
+        orElse: () => DailyLog(date: date, mood: 0, motivation: 0),
+      );
+      spots.add(FlSpot(i.toDouble(), getValue(log)));
+    }
+    return spots;
+  }
+
+  FlTitlesData _buildTitlesData(List<DateTime> dates) {
+    return FlTitlesData(
+      leftTitles: const AxisTitles(
+          sideTitles:
+              SideTitles(showTitles: true, reservedSize: 30, interval: 1)),
+      bottomTitles: AxisTitles(
+        sideTitles: SideTitles(
+          showTitles: true,
+          interval: 1,
+          getTitlesWidget: (value, meta) {
+            final index = value.toInt();
+            if (index >= 0 && index < dates.length) {
+              return Padding(
+                padding: const EdgeInsets.only(top: 4.0),
+                child: Text(
+                  AppDateUtils.formatDayOfWeek(dates[index]),
+                  style: const TextStyle(fontSize: 10),
+                ),
+              );
+            }
+            return const SizedBox.shrink();
+          },
         ),
       ),
+      topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+      rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+    );
+  }
+}
+
+class _ChartCard extends StatelessWidget {
+  final String title;
+  final Widget child;
+  final Widget? legend;
+  final List<DateTime> dates;
+
+  const _ChartCard({
+    required this.title,
+    required this.child,
+    required this.dates,
+    this.legend,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(title,
+                style:
+                    const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            if (legend != null) legend!,
+          ],
+        ),
+        const SizedBox(height: 16),
+        SizedBox(
+          height: 200,
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.only(
+                  top: 24, bottom: 12, left: 12, right: 24),
+              child: child,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

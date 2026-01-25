@@ -6,6 +6,8 @@ class Habit {
   final String? unit;
   final DateTime createdAt;
   final bool isArchived;
+  final List<int> frequency; // 1 = Monday, 7 = Sunday
+  final String? emoji;
 
   Habit({
     required this.id,
@@ -15,6 +17,8 @@ class Habit {
     this.unit,
     required this.createdAt,
     this.isArchived = false,
+    this.frequency = const [1, 2, 3, 4, 5, 6, 7],
+    this.emoji,
   });
 
   Map<String, dynamic> toMap() {
@@ -26,10 +30,23 @@ class Habit {
       'unit': unit,
       'created_at': createdAt.millisecondsSinceEpoch,
       'is_archived': isArchived ? 1 : 0,
+      'frequency': frequency.join(','),
+      'emoji': emoji,
     };
   }
 
   factory Habit.fromMap(Map<String, dynamic> map) {
+    List<int> parseFrequency(String? freqStr) {
+      if (freqStr == null || freqStr.isEmpty) {
+        return [1, 2, 3, 4, 5, 6, 7]; // Default if missing
+      }
+      try {
+        return freqStr.split(',').map((e) => int.parse(e)).toList();
+      } catch (e) {
+        return [1, 2, 3, 4, 5, 6, 7]; // Fallback on error
+      }
+    }
+
     return Habit(
       id: map['id'],
       name: map['name'],
@@ -38,6 +55,8 @@ class Habit {
       unit: map['unit'],
       createdAt: DateTime.fromMillisecondsSinceEpoch(map['created_at']),
       isArchived: map['is_archived'] == 1,
+      frequency: parseFrequency(map['frequency']),
+      emoji: map['emoji'],
     );
   }
 
@@ -49,6 +68,8 @@ class Habit {
     String? unit,
     DateTime? createdAt,
     bool? isArchived,
+    List<int>? frequency,
+    String? emoji,
   }) {
     return Habit(
       id: id ?? this.id,
@@ -58,6 +79,8 @@ class Habit {
       unit: unit ?? this.unit,
       createdAt: createdAt ?? this.createdAt,
       isArchived: isArchived ?? this.isArchived,
+      frequency: frequency ?? this.frequency,
+      emoji: emoji ?? this.emoji,
     );
   }
 }

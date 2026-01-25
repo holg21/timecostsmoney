@@ -18,8 +18,9 @@ class DatabaseHelper {
     if (kIsWeb) {
       return await openDatabase(
         filePath, // Just use the filename for web
-        version: 1,
+        version: 3,
         onCreate: _createDB,
+        onUpgrade: _onUpgrade,
       );
     }
     final dbPath = await getDatabasesPath();
@@ -27,9 +28,19 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 1,
+      version: 3,
       onCreate: _createDB,
+      onUpgrade: _onUpgrade,
     );
+  }
+
+  Future _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute('ALTER TABLE habits ADD COLUMN frequency TEXT');
+    }
+    if (oldVersion < 3) {
+      await db.execute('ALTER TABLE habits ADD COLUMN emoji TEXT');
+    }
   }
 
   Future _createDB(Database db, int version) async {
@@ -50,7 +61,9 @@ CREATE TABLE habits (
   targetValue $realType,
   unit $textNullable,
   created_at $integerType,
-  is_archived $boolType
+  is_archived $boolType,
+  frequency $textNullable,
+  emoji $textNullable
 )
 ''');
 
@@ -65,6 +78,16 @@ CREATE TABLE entries (
   note $textNullable,
   updated_at $integerType,
   FOREIGN KEY (habit_id) REFERENCES habits (id) ON DELETE CASCADE
+)
+''');
+
+    // Daily Logs Table
+    await db.execute('''
+CREATE TABLE daily_logs (
+  date $idType,
+  mood $integerType,
+  motivation $integerType,
+  note $textNullable
 )
 ''');
   }
