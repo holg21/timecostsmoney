@@ -18,8 +18,9 @@ class _AddHabitDialogState extends ConsumerState<AddHabitDialog> {
   late TextEditingController _emojiController;
   late List<int> _selectedDays;
 
-  // Simple keyword map for auto-suggestion
+  // Simple keyword map for auto-suggestion (English + French)
   final Map<String, String> _emojiKeywords = {
+    // English
     'run': '🏃',
     'walk': '🚶',
     'gym': '🏋️',
@@ -48,6 +49,37 @@ class _AddHabitDialogState extends ConsumerState<AddHabitDialog> {
     'music': '🎵',
     'guitar': '🎸',
     'piano': '🎹',
+    // French
+    'courir': '🏃',
+    'course': '🏃',
+    'marcher': '🚶',
+    'marche': '🚶',
+    'musculation': '🏋️',
+    'lire': '📖',
+    'lecture': '📚',
+    'livre': '📚',
+    'etudier': '🎓',
+    'étudier': '🎓',
+    'coder': '💻',
+    'travail': '💼',
+    'boire': '🥤',
+    'eau': '💧',
+    'dormir': '😴',
+    'lit': '🛏️',
+    'mediter': '🧘',
+    'méditer': '🧘',
+    'manger': '🍽️',
+    'repas': '🍽️',
+    'cuisine': '🍳',
+    'cuisiner': '🍳',
+    'nettoyer': '🧹',
+    'menage': '🧹',
+    'ménage': '🧹',
+    'argent': '💰',
+    'economiser': '🏦',
+    'dessiner': '🎨',
+    'musique': '🎵',
+    'guitare': '🎸',
   };
 
   @override
